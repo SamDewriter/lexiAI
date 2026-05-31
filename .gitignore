@@ -1,0 +1,24 @@
+.env
+# Virtual environment
+env/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Logs
+logs/
+
+# Reports
+reports/
+
+# Raw data
+raw_data/
+
+# Environment variables
+.env
+
+# OS files
+.DS_Store
+Thumbs.db

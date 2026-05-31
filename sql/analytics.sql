@@ -37,3 +37,66 @@ SELECT
     response_time_ms
 FROM retrieval_logs
 WHERE response_time_ms > 3000;
+
+
+  # TASK 7 — NEW ANALYTICS QUERIES
+
+
+/*  # Feedback rate by law firm
+      - Total retrievals
+      - Helpful count
+      - Helpfulness percentage
+      - Ordered by helpfulness ascending (worst first)
+       */
+
+SELECT
+    d.law_firm,
+    COUNT(r.query_id) AS total_retrievals,
+    SUM(CASE WHEN r.user_feedback = 'Helpful' THEN 1 ELSE 0 END) AS helpful_count,
+    ROUND(
+        SUM(CASE WHEN r.user_feedback = 'Helpful' THEN 1 ELSE 0 END)::numeric
+        / NULLIF(COUNT(r.query_id), 0) * 100, 2
+    ) AS helpfulness_percentage
+FROM legal_documents d
+LEFT JOIN retrieval_logs r
+    ON d.document_id = r.retrieved_document_id
+GROUP BY d.law_firm
+ORDER BY helpfulness_percentage ASC;
+
+
+/* # Documents with no retrieval activity
+ - Documents that never appear in retrieval_logs
+    */
+
+SELECT
+    d.document_id,
+    d.law_firm,
+    d.document_type,
+    d.upload_date
+FROM legal_documents d
+LEFT JOIN retrieval_logs r
+    ON d.document_id = r.retrieved_document_id
+WHERE r.retrieved_document_id IS NULL
+ORDER BY d.upload_date;
+
+
+/* # Chunk quality by document type
+      - Total chunks
+      - Average extraction confidence
+      - Oversized chunk rate (token_count > 2000)
+      - Ordered by avg confidence ascending
+    */
+    
+SELECT
+    d.document_type,
+    COUNT(c.chunk_id) AS total_chunks,
+    ROUND(AVG(c.extraction_confidence), 3) AS avg_confidence,
+    ROUND(
+        SUM(CASE WHEN c.token_count > 2000 THEN 1 ELSE 0 END)::numeric
+        / NULLIF(COUNT(c.chunk_id), 0) * 100, 2
+    ) AS oversized_rate_percentage
+FROM legal_documents d
+JOIN extracted_chunks c
+    ON d.document_id = c.document_id
+GROUP BY d.document_type
+ORDER BY avg_confidence ASC;

@@ -1,5 +1,7 @@
 import pandas as pd
-
+import os
+import json
+import numpy as np
 
 VALID_DOCUMENT_TYPES = [
     'Employment',
@@ -89,3 +91,23 @@ def validate_retrieval_logs(logs_df, documents_df):
     ).sum()
 
     return report
+
+#Task 2: step1 add a fuction that saves a report dictionary to JSON.
+
+def save_quality_report(report: dict, path: str):
+    # Ensure directory exists
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+
+    # Converter for NumPy + Pandas types
+    def convert(o):
+        if isinstance(o, (np.int64, np.int32)):
+            return int(o)
+        if isinstance(o, (np.float64, np.float32)):
+            return float(o)
+        if isinstance(o, (np.bool_)):
+            return bool(o)
+        return str(o)
+
+    # Write JSON file
+    with open(path, "w") as f:
+        json.dump(report, f, indent=4, default=convert)

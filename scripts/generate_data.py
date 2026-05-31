@@ -1,3 +1,6 @@
+import argparse #Task 5 requirement
+import os #Task 4 requirement
+
 import pandas as pd
 import random
 from faker import Faker
@@ -305,7 +308,45 @@ def generate_retrieval_logs(documents_df, num_queries=50000):
 
 
 if __name__ == '__main__':
-    docs = generate_documents()
-    generate_chunks(docs)
-    generate_retrieval_logs(docs)
-    print('Dirty synthetic datasets generated successfully.')
+
+    # Task 5: — Accept command-line arguments
+    # Add CLI arguments
+    parser = argparse.ArgumentParser(description="Generate synthetic legal datasets.")
+
+    parser.add_argument(
+        "--documents",
+        type=int,
+        default=100000,
+        help="Number of base document rows to generate"
+    )
+
+    parser.add_argument(
+        "--queries",
+        type=int,
+        default=50000,
+        help="Number of retrieval log entries to generate"
+    )
+
+    parser.add_argument(
+        "--output-dir",
+        type=str,
+        default="raw_data",
+        help="Directory to write generated CSV files"
+    )
+
+    args = parser.parse_args()
+
+    # Create output directory if it doesn't exist
+    os.makedirs(args.output_dir, exist_ok=True)
+    
+    # Generate datasets
+    docs = generate_documents(args.documents)
+    chunks = generate_chunks(docs)
+    logs = generate_retrieval_logs(docs, num_queries=args.queries)
+
+    # Save CSVs
+    docs.to_csv(f"{args.output_dir}/legal_documents.csv", index=False)
+    chunks.to_csv(f"{args.output_dir}/extracted_chunks.csv", index=False)
+    logs.to_csv(f"{args.output_dir}/retrieval_logs.csv", index=False)
+
+    print("Dirty synthetic datasets generated successfully.")

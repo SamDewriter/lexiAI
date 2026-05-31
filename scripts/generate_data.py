@@ -1,6 +1,5 @@
 import argparse #Task 5 requirement
 import os #Task 4 requirement
-
 import pandas as pd
 import random
 from faker import Faker

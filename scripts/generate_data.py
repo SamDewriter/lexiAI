@@ -1,5 +1,7 @@
 import pandas as pd
 import random
+import argparse
+import os
 from faker import Faker
 from datetime import timedelta
 from tqdm import tqdm
@@ -92,7 +94,8 @@ def _make_title(doc_type):
     )
 
 
-def generate_documents(num_rows=100000):
+def generate_documents(num_rows=100000, output_dir='raw_data'):
+    os.makedirs(output_dir, exist_ok=True)
     data = []
 
     for i in tqdm(range(num_rows), desc='Generating documents'):
@@ -177,11 +180,12 @@ def generate_documents(num_rows=100000):
     )
 
     df = pd.concat([df, exact_dupes, near_dupes], ignore_index=True)
-    df.to_csv('raw_data/legal_documents.csv', index=False)
+    df.to_csv(os.path.join(output_dir, 'legal_documents.csv'), index=False)
     return df
 
 
-def generate_chunks(documents_df):
+def generate_chunks(documents_df, output_dir='raw_data'):
+    os.makedirs(output_dir, exist_ok=True)
     rows = []
     unique_docs = documents_df.drop_duplicates(subset=['document_id'])
 
@@ -236,11 +240,12 @@ def generate_chunks(documents_df):
             })
 
     chunks_df = pd.DataFrame(rows)
-    chunks_df.to_csv('raw_data/extracted_chunks.csv', index=False)
+    chunks_df.to_csv(os.path.join(output_dir, 'extracted_chunks.csv'), index=False)
     return chunks_df
 
 
-def generate_retrieval_logs(documents_df, num_queries=50000):
+def generate_retrieval_logs(documents_df, num_queries=50000, output_dir='raw_data'):
+    os.makedirs(output_dir, exist_ok=True)
     rows = []
 
     VALID_FEEDBACK = ['Helpful', 'Not Helpful']
@@ -300,12 +305,37 @@ def generate_retrieval_logs(documents_df, num_queries=50000):
         })
 
     logs_df = pd.DataFrame(rows)
-    logs_df.to_csv('raw_data/retrieval_logs.csv', index=False)
+    logs_df.to_csv(os.path.join(output_dir, 'retrieval_logs.csv'), index=False)
     return logs_df
 
 
 if __name__ == '__main__':
-    docs = generate_documents()
-    generate_chunks(docs)
-    generate_retrieval_logs(docs)
+    parser = argparse.ArgumentParser(description='Generate synthetic legal document data')
+    parser.add_argument(
+        '--documents',
+        type=int,
+        default=100000,
+        help='Number of base document rows (default: 100000)'
+    )
+    parser.add_argument(
+        '--queries',
+        type=int,
+        default=50000,
+        help='Number of retrieval log entries (default: 50000)'
+    )
+    parser.add_argument(
+        '--output-dir',
+        type=str,
+        default='raw_data',
+        help='Directory to write CSVs to (default: raw_data)'
+    )
+    
+    args = parser.parse_args()
+    
+    # Create output directory
+    os.makedirs(args.output_dir, exist_ok=True)
+    
+    docs = generate_documents(num_rows=args.documents, output_dir=args.output_dir)
+    generate_chunks(docs, output_dir=args.output_dir)
+    generate_retrieval_logs(docs, num_queries=args.queries, output_dir=args.output_dir)
     print('Dirty synthetic datasets generated successfully.')

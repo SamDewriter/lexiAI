@@ -1,5 +1,12 @@
 import pandas as pd
+import numpy as np
+import os
+import json
 
+def save_quality_report(report: dict, path: str):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w') as f:
+        json.dump(report, f , default= str, indent=4)
 
 VALID_DOCUMENT_TYPES = [
     'Employment',

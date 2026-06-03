@@ -3,4 +3,5 @@ numpy
 faker
 sqlalchemy
 psycopg2-binary
-tqdm
+tqdmpython-dotenv
+python-dotenv

@@ -1,5 +1,6 @@
 import pandas as pd
-
+import json
+from pathlib import Path
 
 VALID_DOCUMENT_TYPES = [
     'Employment',
@@ -89,3 +90,18 @@ def validate_retrieval_logs(logs_df, documents_df):
     ).sum()
 
     return report
+
+# function to save a data quality report
+def save_quality_report(report: dict, path: str):
+    Path(path).parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    with open(path, "w") as f:
+        json.dump(
+            report,
+            f,
+            indent=4,
+            default=str
+        )

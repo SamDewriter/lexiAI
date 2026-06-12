@@ -1,5 +1,7 @@
 import pandas as pd
 import random
+import argparse
+from pathlib import Path
 from faker import Faker
 from datetime import timedelta
 from tqdm import tqdm
@@ -91,8 +93,7 @@ def _make_title(doc_type):
         regulation=random.choice(['NDPR', 'CAMA 2020', 'CBN Guidelines', 'FIRS Regulations']),
     )
 
-
-def generate_documents(num_rows=100000):
+def generate_documents(num_rows=100000, output_dir=Path("raw_data")):
     data = []
 
     for i in tqdm(range(num_rows), desc='Generating documents'):
@@ -164,10 +165,10 @@ def generate_documents(num_rows=100000):
     df = pd.DataFrame(data)
 
     # Exact duplicates
-    exact_dupes = df.sample(1500)
+    exact_dupes = df.sample(min(1500, len(df)))
 
     # Near-duplicates: same content, new IDs, timestamp shifted by a few hours
-    near_dupes = df.sample(500).copy()
+    near_dupes = df.sample(min(500, len(df))).copy()
     near_dupes['document_id'] = [
         f'LGL-{random.choice([2021, 2022, 2023, 2024, 2025])}-{num_rows + j + 1:05d}'
         for j in range(500)
@@ -181,7 +182,7 @@ def generate_documents(num_rows=100000):
     return df
 
 
-def generate_chunks(documents_df):
+def generate_chunks(documents_df, output_dir=Path("raw_data")):
     rows = []
     unique_docs = documents_df.drop_duplicates(subset=['document_id'])
 
@@ -236,11 +237,15 @@ def generate_chunks(documents_df):
             })
 
     chunks_df = pd.DataFrame(rows)
-    chunks_df.to_csv('raw_data/extracted_chunks.csv', index=False)
+    chunks_df.to_csv(output_dir / 'extracted_chunks.csv', index=False)
     return chunks_df
 
 
-def generate_retrieval_logs(documents_df, num_queries=50000):
+def generate_retrieval_logs(
+    documents_df,
+    num_queries=50000,
+    output_dir=Path("raw_data")
+):
     rows = []
 
     VALID_FEEDBACK = ['Helpful', 'Not Helpful']
@@ -300,12 +305,52 @@ def generate_retrieval_logs(documents_df, num_queries=50000):
         })
 
     logs_df = pd.DataFrame(rows)
-    logs_df.to_csv('raw_data/retrieval_logs.csv', index=False)
+    logs_df.to_csv( output_dir / 'retrieval_logs.csv', index=False)
     return logs_df
 
-
 if __name__ == '__main__':
-    docs = generate_documents()
-    generate_chunks(docs)
-    generate_retrieval_logs(docs)
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        '--documents',
+        type=int,
+        default=100000
+    )
+
+    parser.add_argument(
+        '--queries',
+        type=int,
+        default=50000
+    )
+
+    parser.add_argument(
+        '--output-dir',
+        default='raw_data'
+    )
+
+    args = parser.parse_args()
+
+    output_dir = Path(args.output_dir)
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    docs = generate_documents(
+        num_rows=args.documents,
+        output_dir=output_dir
+    )
+
+    generate_chunks(
+        docs,
+        output_dir=output_dir
+    )
+
+    generate_retrieval_logs(
+        docs,
+        num_queries=args.queries,
+        output_dir=output_dir
+    )
+
     print('Dirty synthetic datasets generated successfully.')

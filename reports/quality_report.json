@@ -1,0 +1,38 @@
+{
+    "row_counts": {
+        "legal_documents": {
+            "before": 2500,
+            "after": 1259
+        },
+        "extracted_chunks": {
+            "before": 561272,
+            "after": 293642
+        },
+        "retrieval_logs": {
+            "before": 50000,
+            "after": 106
+        }
+    },
+    "validation_reports": {
+        "legal_documents": {
+            "duplicate_count": "1000",
+            "missing_jurisdiction": "322",
+            "invalid_document_types": "569",
+            "missing_titles": "140",
+            "invalid_file_sizes": "167",
+            "future_dates": "136"
+        },
+        "extracted_chunks": {
+            "oversized_chunks": "81384",
+            "low_confidence_chunks": "171651",
+            "invalid_confidence": "27909",
+            "empty_chunk_text": "28069"
+        },
+        "retrieval_logs": {
+            "orphaned_references": "49855",
+            "invalid_scores": "3445",
+            "dirty_feedback": "6032",
+            "invalid_response_times": "3006"
+        }
+    }
+}
